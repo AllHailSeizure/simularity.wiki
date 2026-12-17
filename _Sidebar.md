@@ -1,8 +1,8 @@
 
 * 
-* # [Overview](https://github.com/AllHailSeizure/simularity-astar/wiki/Kerr-Simulation-Overview)
+* ### [Overview](https://github.com/AllHailSeizure/simularity-astar/wiki/Kerr-Simulation-Overview)
   * [Milestone 1](https://github.com/AllHailSeizure/simularity-astar/wiki/Kerr-Milestone-1-Plan)
 
-* # [Audits](Audits)
+* ### [Audits](Audits)
   * [Audit 1](https://github.com/AllHailSeizure/simularity-astar/wiki/Audit-1-(Perturabo-2026-12-16))
   * [Audit 2](https://github.com/AllHailSeizure/simularity-astar/wiki/Audit-2-(Codex-2026-12-17))
