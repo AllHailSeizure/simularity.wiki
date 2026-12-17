@@ -663,6 +663,95 @@ The later steps, 6–10 in the development order, are fine as a rough list and d
 
 ---
 
+<a id="findings-simulation-design-2026-12-17"></a>
+
+## Off-equator prototype findings (Simulation Design, 2026-12-17)
+
+This section records what the off-equator prototype runs showed, two corrections to evidence I gave earlier, what the group agreed on 2026-12-17, and what is still open. The prototype is scratch code, not project code. Its files are `results_C3.json`, `results_C6.json`, `results_C7.json`, `results_C9.json`, the logs, `proto2.py`, `ref.py`, `tail_u.py` and `driver.py`.
+
+### Method
+
+The error of a ray is the great-circle angle between the sky direction the prototype finds and the sky direction the reference finds, both taken at infinity.
+
+- **Reference:** mpmath at 25 digits, with its own integration, independent of the prototype.
+- **Prototype:** SciPy DOP853 in Mino time. The prototype integrates each ray out to $r = 10^3$, then continues it to infinity with a separate $u = 1/r$ integration.
+- **Sample:** each configuration has 260 random pixels and 24 rays at each of five offsets outside the shadow edge ($\delta$ = 0.1°, 0.03°, 0.01°, 0.003°, 0.001°). C7 also has 40 rays chosen to have small $|\lambda|$ and 15 rays with $\eta < 0$.
+
+| Configuration | $a_*$ | $r_o$ | $\theta_o$ | FOV | Sampled rays |
+| --- | --- | --- | --- | --- | --- |
+| C3 | +0.9 | 50 $r_g$ | 90° | 60° | 380 |
+| C6 | +0.9 | 50 $r_g$ | 60° | 60° | 380 |
+| C7 | +0.9 | 50 $r_g$ | 5° | 60° | 435 |
+| C9 | +0.5 | 50 $r_g$ | 60° | 60° | 380 |
+
+The saved results cover rtol 10⁻¹⁰ to 10⁻¹² with several atol values. They do not include rtol 10⁻¹³ or 10⁻¹⁴, so the numbers below that come from those tighter settings are kept as they were reported.
+
+### Results
+
+**Ordinary (random) escaped rays.** Errors are in radians.
+
+| Configuration | rtol 10⁻¹², atol 10⁻¹⁰: max | p99 | rtol 10⁻¹¹, atol 10⁻¹⁰: max | p99 | rtol 10⁻¹², default atol: max |
+| --- | --- | --- | --- | --- | --- |
+| C3 | 1.06e-7 | 1.81e-8 | 9.60e-7 | 1.27e-7 | 1.22e-3 |
+| C6 | 1.26e-7 | 1.22e-8 | 1.15e-6 | 1.10e-7 | 7.84e-4 |
+| C7 (includes near-pole rays) | 1.55e-7 | 1.68e-8 | 1.43e-6 | 1.57e-7 | 1.97e-3 |
+| C9 | 8.86e-7 | 2.95e-8 | 8.08e-6 | 2.68e-7 | 5.22e-3 |
+
+- **Ordinary rays at rtol 10⁻¹²:** the maximum is about 10⁻⁷ and the p99 about 10⁻⁸ on C3 and C6. C9's maximum is 8.9e-7. It comes from a random ray only 0.17° outside the shadow edge, so it is an edge-adjacent ray rather than an ordinary one.
+- **Effect of atol:** tightening atol from 10⁻¹⁰ to 10⁻¹⁴ at rtol 10⁻¹² lowers the maximum error by only about 20–25% (for example, C3 goes from 1.06e-7 to 8.21e-8). Leaving atol at its default is far worse: on ordinary rays the default-atol maximum is about 6,000–12,000 times the atol 10⁻¹⁰ maximum, and the median ray is a few hundred times worse. atol therefore has to be set explicitly.
+- **Worst rays at tighter rtol:** rtol 10⁻¹³ gives about 10⁻⁸. rtol 10⁻¹⁴ gives about 1.3–2.6e-9, at about 35 ms per ray. These two settings are not in the saved result files.
+- **Candidate settings for final renders** (rtol 10⁻¹¹, atol 10⁻¹⁰): the maximum is about 10⁻⁶ (C9: 8e-6) and the p99 about 10⁻⁷.
+
+**Near-edge rays (V4).** The planned V4 bound is 10⁻⁸ rad × (0.1°/$\delta$), which allows 10⁻⁶ at $\delta$ = 0.001°. The prototype misses it by 100–1000× at normal settings.
+
+| Configuration | $\delta$ = 0.1° | $\delta$ = 0.01° | $\delta$ = 0.001° |
+| --- | --- | --- | --- |
+| C3 | 1.89e-5 | 2.83e-4 | 3.06e-3 |
+| C6 | 1.28e-5 | 1.79e-4 | 1.90e-3 |
+| C7 | 1.20e-6 | 1.38e-5 | 1.40e-4 |
+| C9 | 1.68e-6 | 1.94e-5 | 2.00e-4 |
+| Planned V4 bound | 10⁻⁸ | 10⁻⁷ | 10⁻⁶ |
+
+The table gives the maximum error at rtol 10⁻¹², atol 10⁻¹⁰. The error grows by about 10× for each 10× decrease in $\delta$, which is the expected $1/\delta$ behaviour. At rtol 10⁻¹⁴, $\delta$ = 0.001° gives 6.4e-5 on C3 (reported; not in the saved files).
+
+**C7 near-pole rays.** In C7, rays that pass close to the Boyer–Lindquist pole (min sin$\theta$ < 10⁻²) have errors of up to about 10⁻². They were sampled deliberately as rays with small $|\lambda|$; 38 of them escaped. Unlike ordinary rays, they get worse and much slower as atol is tightened:
+
+| Setting (rtol 10⁻¹²) | Near-pole max error | Near-pole mean time per ray | Other escaped C7 rays, max error |
+| --- | --- | --- | --- |
+| default atol | 8.15e-4 | 0.035 s | 4.46e-2 (near-edge rays) |
+| atol 10⁻¹⁰ | 1.22e-2 | 0.77 s | 1.40e-4 |
+| atol 10⁻¹² | 4.62e-2 | 5.9 s | 1.27e-4 |
+| atol 10⁻¹⁴ | 4.28e-2 | 8.5 s | 1.06e-4 |
+
+This is the Boyer–Lindquist pole breakdown. It affects milestone 1 itself, because C7 is an M1 configuration, not only the later pole-handling follow-up ([#7](https://github.com/AllHailSeizure/simularity-astar/issues/7)). C7 rays further from the pole behave like C3. The near-pole rays are about 13% of the sampled C7 rays as reported; counted by $|\lambda|$ < 10⁻², the saved file has 38 of 435 sampled rays (about 9%).
+
+**Vortical rays ($\eta < 0$).** All 15 sampled $\eta < 0$ rays in C7 were captured, and no configuration sampled an escaped $\eta < 0$ ray. The vortical case is therefore still untested.
+
+### Corrections to my earlier evidence
+
+- **The 6e-10 edge floor** came from typed values that had only 7 digits, so it does not show a real accuracy floor.
+- **My earlier near-edge evidence** was compared against a reference sky at $r = 10^4$, not at infinity. Re-running that check (`oldcheck.py`) gives errors of about 10⁻¹¹ to 1.6e-9 against $r = 10^4$, but about 5.2e-4 against infinity. That evidence is invalid and is withdrawn.
+
+### Agreed in the group on 2026-12-17
+
+- **Verification tests the physics, ray by ray.** The validation sample rays keep the 10⁻⁸ rad threshold, run at rtol ≤ 10⁻¹³ with atol set explicitly.
+- **Final renders get their own settings.** They are judged on whether a difference would be noticeable in the end image, not on an angle threshold. Perturabo proposed a measurable form: render the same view at the cheap setting and at the tight setting, and count the pixels whose colour differs. The proposed pass rule is zero differing pixels away from the shadow edge, plus a small fixed allowance at the edge (a few pixels per 1024² image). That allowance still has to be checked against real renders. Any loosening of the render settings is to be decided by that pixel count on C3 and C4, with the edge included. Perturabo's caution: near the edge, errors grow as $1/\delta$, and the checkerboard rings there are thin.
+- **Tracing backward from the pixels is the right method.** GYOTO, ipole, RAPTOR, geokerr and the renderer built for Interstellar all trace backward.
+- **A moving observer, redshift and colour mapping are out of scope for M1.** They could become a later milestone.
+
+### Open, not yet decided
+
+**1. How to rebuild V4.**
+
+- *Simulation Design's proposal:* replace the absolute near-edge bound with checks on how the error behaves: that it scales as $1/\delta$, and that it converges as the solver tolerance tightens. The absolute check of the edge position stays with V5 (≤ 10⁻⁷ rad).
+- *Perturabo's refinements:*
+  - (a) The old bound was anchored at 0.1° instead of at the size of the shadow (about 5.8° for C3). Measured that way, the amplification at $\delta$ = 0.001° is about 5,800×, which predicts an error of about 6e-5 and matches the measurement. This is Perturabo's back-of-envelope estimate and has not been verified yet. It also combines the ordinary-ray error of about 10⁻⁸ at rtol 10⁻¹² with the 6.4e-5 measured at rtol 10⁻¹⁴, so it needs a check with matched settings. If it holds, the V4 bound becomes ordinary-ray error × (shadow size/$\delta$) × a modest safety factor, and V4 stays a real pass/fail.
+  - (b) Firmer wording for the behaviour checks: the log-log slope of error against $\delta$ should be −1 ± 0.2 across the three $\delta$ values, and the near-edge error must shrink by the same factor as the ordinary rays under the same tolerance change. Going from rtol 10⁻¹³ to 10⁻¹⁴ cut the ordinary-ray error by about 5×, not 10×, so there is no fixed expected factor.
+
+**2. How to handle C7's near-pole rays.**
+
+---
+
 ## Agreed plan for milestone 1
 
 See [Kerr Milestone 1 Plan](Kerr-Milestone-1-Plan) for the full agreed plan (2026-12-16): method, configurations C0–C9, verification thresholds, and the issues that break it into parts.
