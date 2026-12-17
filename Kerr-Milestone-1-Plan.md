@@ -48,6 +48,8 @@ Timelike geodesics (so ISCO and orbits of matter), moving, zero-angular-momentum
 
 [Audit 2 proposes formal checks of the equations](Audit-2-%28Codex-2026-12-17%29#proposed-lean-proofs).
 
+[Audit 1 recommended Boyer–Lindquist coordinates and a higher-precision reference for milestone 1](Audit-1-%28Perturabo-2026-12-16%29#item-4-coordinates-and-precision).
+
 ### Observer and camera (every configuration)
 
 - **Observer four-velocity:** static observer, $u = \partial_t/\sqrt{-g_{tt}}$, at BL radius $r_o$ and inclination $\theta_o$. Valid only where $g_{tt} < 0$ (outside the ergosphere).
@@ -57,6 +59,8 @@ Timelike geodesics (so ISCO and orbits of matter), moving, zero-angular-momentum
 - **Sign trap:** the integrated momentum must be the *physical* photon's momentum, traced back in affine parameter, not a future-directed ray launched along the viewing direction. Kerr has no time-reversal symmetry, so the future-directed ray belongs to the $a \to -a$ hole.
 
 [Audit 2 gives three C1 camera tests](Audit-2-%28Codex-2026-12-17%29#1-v2-needs-the-total-impact-parameter) for the direction and sign of the photon momentum.
+
+[Audit 1 found that the observer in the first experiment was never defined](Audit-1-%28Perturabo-2026-12-16%29#item-1-observer).
 
 ### Ray classification (from the radial equation)
 
@@ -72,6 +76,8 @@ Log the count and fraction of captured, escaped and unresolved rays for every co
 
 [Audit 2 derives the capture and escape rule for negative $Q$](Audit-2-%28Codex-2026-12-17%29#2-inward-rays-with-negative-q-have-no-radial-turning-point) from the radial potential.
 
+[Audit 1 found that unresolved rays had no rule for being told apart from captured ones](Audit-1-%28Perturabo-2026-12-16%29#item-3-unresolved-rays).
+
 ### Independent reference solver
 
 - Shares no integration code with the renderer, and runs at higher precision than the renderer (≥ 30 decimal digits).
@@ -82,6 +88,8 @@ Log the count and fraction of captured, escaped and unresolved rays for every co
 Relation between viewing angle and impact parameter for a static Schwarzschild observer: $b = r_o \sin\alpha/\sqrt{1-2r_g/r_o}$, with $\alpha$ the angle from the inward radial direction.
 
 See [Audit 2 on total and axial angular momentum](Audit-2-%28Codex-2026-12-17%29#1-v2-needs-the-total-impact-parameter) for how this relation applies away from the horizontal image axis.
+
+[Audit 1 proposed an independent reference solver for the validation checks](Audit-1-%28Perturabo-2026-12-16%29#item-2-validation-checks).
 
 Reference values, Schwarzschild, static observer at $r_o = 50\,r_g$, equatorial, $\Delta\phi$ = azimuth swept by the backward ray from the observer to infinity (observer at $\phi = 0$):
 
@@ -174,6 +182,8 @@ The thresholds sit about **100× above what an 8th-order integrator at rtol 10�
 ## 5. Verification plan and pass thresholds
 
 [Audit 2 (Codex 2026-12-17)](Audit-2-%28Codex-2026-12-17%29) reviews the validation rules and proposes [Lean proofs](Audit-2-%28Codex-2026-12-17%29#proposed-lean-proofs) for the underlying equations.
+
+[Audit 1 found that the proposed validation list mixed in checks that test nothing](Audit-1-%28Perturabo-2026-12-16%29#item-2-validation-checks) and that [the pass criteria had no thresholds](Audit-1-%28Perturabo-2026-12-16%29#item-5-thresholds).
 
 ### 5.1 Reference solver self-checks (R1–R4)
 

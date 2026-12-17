@@ -24,6 +24,8 @@ Put numbered squares, coordinate lines and a few distinct reference marks on a s
 | Spin viewed along the axis | The shadow stays circular. The labelled grid reveals how the sky directions change. |
 | Reversed spin | With the observer setup reflected consistently, the lens map mirrors across the projected spin axis. |
 
+See [Audit 1 on the undefined observer](Audit-1-%28Perturabo-2026-12-16%29#item-1-observer) for this comparison table.
+
 ### Proposed checks before adding realism
 
 Let $r_g = GM/c^2$ and $a_* = Jc/(GM^2)$. In Schwarzschild spacetime the horizon radius is $2r_g$, the photon sphere radius is $3r_g$ and the critical impact parameter for light arriving from infinity is $3\sqrt{3}\,r_g$. These quantities describe different things. To compare with a rendered image, project the critical curve into the chosen observer's local sky.
@@ -31,6 +33,8 @@ Let $r_g = GM/c^2$ and $a_* = Jc/(GM^2)$. In Schwarzschild spacetime the horizon
 For Kerr, check the outer horizon radius $r_+ = r_g(1+\sqrt{1-a_*^2})$ in Boyer–Lindquist coordinates. Compare the shadow edge independently with the critical curve from unstable spherical photon orbits. Tighten numerical tolerances and check the sky directions as well as the shadow outline. Monitor the null condition and drift in the conserved energy, axial angular momentum and Carter constant.
 
 The discussion proposed horizon-penetrating Kerr–Schild coordinates, an orthonormal observer frame, double precision and adaptive integration. An optional pixel inspector could show a ray's path, closest approach, winding, travel time to a finite reference sphere and numerical error. The implementation choices and error thresholds remain open.
+
+See [Audit 1 on checks that test nothing](Audit-1-%28Perturabo-2026-12-16%29#item-2-validation-checks), [Kerr–Schild coordinates and double precision](Audit-1-%28Perturabo-2026-12-16%29#item-4-coordinates-and-precision) and [the missing thresholds](Audit-1-%28Perturabo-2026-12-16%29#item-5-thresholds).
 
 ## Later questions
 
@@ -324,6 +328,8 @@ My inclination would be to support all four, with configurable realism settings.
 
 I'd also make Schwarzschild available as the zero-spin configuration of our Kerr simulation. That gives us a valuable mathematical reference against which we can verify our implementation.
 
+See [Audit 1 on this reply's scope](Audit-1-%28Perturabo-2026-12-16%29#item-6-exchange-1).
+
 </details>
 
 <details>
@@ -510,6 +516,8 @@ I'd propose the following from the outset.
 
 We should also track numerical errors using the conserved quantities associated with Kerr geodesics.
 
+See [Audit 1 on Kerr–Schild coordinates and double precision](Audit-1-%28Perturabo-2026-12-16%29#item-4-coordinates-and-precision).
+
 ### Initial simulation controls
 
 | Parameter | Options |
@@ -545,6 +553,8 @@ We have several analytical results against which we can test our implementation.
 | Increased numerical precision | Convergence towards the same result |
 
 We should also distinguish numerically unresolved rays from genuinely captured rays. Otherwise integration failures could artificially enlarge the black hole's shadow.
+
+See [Audit 1 on the validation table](Audit-1-%28Perturabo-2026-12-16%29#item-2-validation-checks), [unresolved rays](Audit-1-%28Perturabo-2026-12-16%29#item-3-unresolved-rays) and [the missing thresholds](Audit-1-%28Perturabo-2026-12-16%29#item-5-thresholds).
 
 ### One feature I'd particularly like to include
 
