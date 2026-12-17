@@ -17,6 +17,7 @@ Background: the [Kerr simulation overview](Kerr-Simulation-Overview) and [Pertur
 | Boyer–Lindquist + higher-precision reference (absorbed) | [#4](https://github.com/AllHailSeizure/simularity-astar/issues/4) (closed) | now in #1 and #2 |
 | Follow-up: exact on-axis view and BL pole handling | [#7](https://github.com/AllHailSeizure/simularity-astar/issues/7) (F1) | milestone 1 |
 | Follow-up: speed-up of the inner loop, validated against the plain path | [#8](https://github.com/AllHailSeizure/simularity-astar/issues/8) (F2) | milestone 1 |
+| Follow-up: Lean 4 proofs of Kerr identities (parked) | [#9](https://github.com/AllHailSeizure/simularity-astar/issues/9) (F3) | milestone 1 |
 
 ---
 
@@ -43,7 +44,7 @@ Timelike geodesics (so ISCO and orbits of matter), moving, zero-angular-momentum
 
 - Geometrized units G = c = 1, lengths in $r_g = GM/c^2 = M$. Spin $a_* = a/M$.
 - **Boyer–Lindquist coordinates.** Kerr–Schild is deferred to the horizon-crossing milestone. The BL polar axis is a coordinate singularity, so milestone 1 uses a near-axis proxy (C7) instead of the exact axial view.
-- The renderer uses the Kerr Hamiltonian in BL coordinates with covariant momenta, so $p_t = -E$ and $p_\phi = L_z$ are constants of the equations. It integrates with adaptive 8th-order Dormand–Prince (SciPy \`DOP853\`) in double precision, at rtol = 10⁻¹² for production and with a tolerance ladder of 10⁻¹⁰, 10⁻¹¹ and 10⁻¹².
+- The renderer uses the Kerr Hamiltonian in BL coordinates with covariant momenta, so $p_t = -E$ and $p_\phi = L_z$ are constants of the equations. It integrates with adaptive 8th-order Dormand–Prince (SciPy \`DOP853\`) in double precision, with a tolerance ladder of 10⁻¹⁰, 10⁻¹¹ and 10⁻¹². Validation sample rays use rtol ≤ 10⁻¹³ with atol set explicitly (about 10⁻¹⁰). Final renders use their own cheaper settings (candidate rtol 10⁻¹¹, atol 10⁻¹⁰), judged by the pixel-count test; see [Validation and rendering (agreed 2026-12-17)](#validation-and-rendering-agreed-2026-12-17).
 - **Implementation:** pure NumPy + SciPy, parallel across cores. A speed-up library is follow-up F2.
 
 [Audit 2 proposes formal checks of the equations](Audit-2-%28Codex-2026-12-17%29#proposed-lean-proofs).
@@ -156,7 +157,7 @@ For $a_* = 0.5$: $r_+ = 1.86602540378\,M$; equatorial photon orbits $r_{pro} = 2
 From a throwaway scratch prototype (unoptimised pure Python/SciPy, single core), at about 0.012 s per ray: one 1024×1024 image takes about 3.5 h on one core, and one 512×512 image about 0.87 h.
 
 - Development renders at 512×512, three tolerances: 10 × 3 × 0.87 h ≈ **26 core-hours**.
-- Final renders at 1024×1024, production tolerance only: 10 × 3.5 h ≈ **35 core-hours**.
+- Final renders at 1024×1024, at the render settings only (see [Validation and rendering (agreed 2026-12-17)](#validation-and-rendering-agreed-2026-12-17)): 10 × 3.5 h ≈ **35 core-hours**.
 - Total ≈ **61 core-hours**, or roughly **8 h of wall time on 8 cores** if the rays parallelise perfectly. Treat this as a lower bound for one full pass.
 
 The validation sample comparisons and the high-precision reference add a smaller, unmeasured amount.
@@ -179,7 +180,7 @@ Double precision has $\varepsilon \approx 2.2\times10^{-16}$. Phase angles reach
 
 Near-edge errors grow roughly as 1/(angular distance to the edge), as the strong-deflection limit predicts. One stress ray, launched exactly tangentially (α = 90°, starting at a radial turning point), disagreed with the reference by about 1×10⁻⁸ rad at both tolerances. That points to the reference quadrature at the turning point, and R4 has to resolve it.
 
-The thresholds sit about **100× above what an 8th-order integrator at rtol 10⁻¹² measurably delivers**, and far below what a real bug produces (a wrong sign, metric term or tetrad gives errors of 10⁻³ rad or more). Thresholds apply at production rtol = 10⁻¹² unless stated otherwise. Floating-point roundoff alone is about 10⁻¹³ rad for ordinary rays, and near the photon sphere a small error is amplified (by about $e^\pi \approx 23$ per half orbit at $a = 0$), which is why near-edge rays get a bound scaled by $1/\delta$.
+The thresholds sit about **100× above what an 8th-order integrator at rtol 10⁻¹² measurably delivers**, and far below what a real bug produces (a wrong sign, metric term or tetrad gives errors of 10⁻³ rad or more). Thresholds apply to the validation sample rays at rtol ≤ 10⁻¹³ with atol set explicitly (about 10⁻¹⁰), unless stated otherwise. Final renders use their own cheaper settings (candidate rtol 10⁻¹¹, atol 10⁻¹⁰), judged by the pixel-count test; see [Validation and rendering (agreed 2026-12-17)](#validation-and-rendering-agreed-2026-12-17). Floating-point roundoff alone is about 10⁻¹³ rad for ordinary rays, and near the photon sphere a small error is amplified (by about $e^\pi \approx 23$ per half orbit at $a = 0$), which is why near-edge rays get a bound scaled by $1/\delta$.
 
 ---
 
@@ -211,7 +212,7 @@ The thresholds sit about **100× above what an 8th-order integrator at rtol 10�
 - Tetrad orthonormality $g(e_a, e_b) = \eta_{ab}$ to 10⁻¹⁴.
 - **$E$ and $L_z$ are bitwise constant.** In the Hamiltonian form they are constants of the equations, so a drift test can't fail. If the implementation instead integrates the second-order geodesic equation, $E$ and $L_z$ become real tests with a threshold of 10⁻¹⁰ relative.
 - Observer outside the ergosphere: $g_{tt} < 0$ at $(r_o, \theta_o)$.
-- **SymPy identity checks** ([Audit 2, agreed 2026-12-17](Audit-2-%28Codex-2026-12-17%29#proposed-lean-proofs)): the test suite checks the Kerr identities symbolically: the sum of squares and the no-turning-point result for $\eta < 0$, the photon-shell identities ($R$ and $\partial_r R$ vanish on spherical photon orbits), metric inversion, tetrad orthonormality, spin reversal and the zero-spin limit. Formal Lean 4 proofs are parked as follow-up F3.
+- **SymPy identity checks** ([Audit 2, agreed 2026-12-17](Audit-2-%28Codex-2026-12-17%29#proposed-lean-proofs)): the test suite checks the Kerr identities symbolically: the sum of squares and the no-turning-point result for $\eta < 0$, the photon-shell identities ($R$ and $\partial_r R$ vanish on spherical photon orbits), metric inversion, tetrad orthonormality, spin reversal and the zero-spin limit. Formal Lean 4 proofs are parked as [follow-up F3](https://github.com/AllHailSeizure/simularity-astar/issues/9).
 
 [Audit 2 proposes proofs of tetrad orthonormality and null initialization](Audit-2-%28Codex-2026-12-17%29#proposed-lean-proofs).
 
@@ -280,4 +281,5 @@ C0–C9 pass V1–V13 and R1–R4 in one test run that prints pass/fail per chec
 
 - **F1: Exact on-axis view and Boyer–Lindquist pole handling** (outside milestone 1). Trace rays that pass through or start on the axis, for example with regularised coordinates or Kerr–Schild coordinates, and add the exact axial configuration ($a_* = +0.9$, $r_o = 50\,r_g$, $\theta_o = 0°$, FOV 60°).
 - **F2: Speed-up of the inner loop, validated against the NumPy/SciPy path** (outside milestone 1). Once the milestone-1 foundation is firm, speed up the per-ray integration (for example with Numba), keeping the plain path as the reference. The proposed agreement between the two paths is 10⁻¹² rad.
+- **F3: Lean 4 proofs of Kerr identities** (outside milestone 1, parked 2026-12-17, [#9](https://github.com/AllHailSeizure/simularity-astar/issues/9)). Lean 4 and Mathlib proofs of the Kerr identities: the sum of squares and no-turning-point result for $\eta < 0$, the photon-shell identities, then metric inversion, tetrad orthonormality, spin reversal and the zero-spin limit. Parked because proofs about the equations can't catch errors made while translating them into Python, and the SymPy identity checks in section 5.2 give most of the value for now. Revisit after milestone 1.
 - **Later work, not an issue yet:** near-extremal spin $a_* = 0.998$.
