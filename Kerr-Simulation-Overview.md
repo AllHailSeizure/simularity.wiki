@@ -650,7 +650,11 @@ The table gives the maximum error at rtol 10⁻¹², atol 10⁻¹⁰. The error 
 
 This is the Boyer–Lindquist pole breakdown. It affects milestone 1 itself, because C7 is an M1 configuration, not only the later pole-handling follow-up ([#7](https://github.com/AllHailSeizure/simularity-astar/issues/7)). C7 rays further from the pole behave like C3. The near-pole rays are about 13% of the sampled C7 rays as reported; counted by $|\lambda|$ < 10⁻², the saved file has 38 of 435 sampled rays (about 9%).
 
+<a name="c7-vortical-rays"></a>
+
 **Vortical rays ($\eta < 0$).** All 15 sampled $\eta < 0$ rays in C7 were captured, and no configuration sampled an escaped $\eta < 0$ ray. The vortical case is therefore still untested.
+
+**Follow-up.** [Audit 2 (Codex 2026-12-17)](Audit-2-%28Codex-2026-12-17%29#2-inward-rays-with-negative-q-have-no-radial-turning-point) explains why all 15 inward rays were captured and gives an outward test for escape. It also identifies a [C7 ray with zero Carter constant $K$](Audit-2-%28Codex-2026-12-17%29#3-v10-needs-a-defined-error-measure-at-zero-k) for the drift test.
 
 ### Corrections to my earlier evidence
 

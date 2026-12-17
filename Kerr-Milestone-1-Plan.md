@@ -46,6 +46,8 @@ Timelike geodesics (so ISCO and orbits of matter), moving, zero-angular-momentum
 - The renderer uses the Kerr Hamiltonian in BL coordinates with covariant momenta, so $p_t = -E$ and $p_\phi = L_z$ are constants of the equations. It integrates with adaptive 8th-order Dormand–Prince (SciPy \`DOP853\`) in double precision, at rtol = 10⁻¹² for production and with a tolerance ladder of 10⁻¹⁰, 10⁻¹¹ and 10⁻¹².
 - **Implementation:** pure NumPy + SciPy, parallel across cores. A speed-up library is follow-up F2.
 
+[Audit 2 proposes formal checks of the equations](Audit-2-%28Codex-2026-12-17%29#proposed-lean-proofs).
+
 ### Observer and camera (every configuration)
 
 - **Observer four-velocity:** static observer, $u = \partial_t/\sqrt{-g_{tt}}$, at BL radius $r_o$ and inclination $\theta_o$. Valid only where $g_{tt} < 0$ (outside the ergosphere).
@@ -53,6 +55,8 @@ Timelike geodesics (so ISCO and orbits of matter), moving, zero-angular-momentum
 - **Camera:** optical axis along $-e_{(r)}$ (toward the hole). Image $+x$ along $+e_{(\phi)}$, image $+y$ along $-e_{(\theta)}$ (toward the $+z$ spin axis when $\theta_o = 90^\circ$).
 - **Projection:** rectilinear (pinhole). For pixel column $i = 0..W-1$ and row $j = 0..H-1$ of a $W \times H$ image, the viewing direction is proportional to $-e_{(r)} + x\,e_{(\phi)} + y\,(-e_{(\theta)})$, with $x = \tan(\mathrm{FOV}/2)\,(2i+1-W)/W$ and $y = \tan(\mathrm{FOV}/2)\,(H-2j-1)/W$. **FOV is the full horizontal field of view.**
 - **Sign trap:** the integrated momentum must be the *physical* photon's momentum, traced back in affine parameter, not a future-directed ray launched along the viewing direction. Kerr has no time-reversal symmetry, so the future-directed ray belongs to the $a \to -a$ hole.
+
+[Audit 2 gives three C1 camera tests](Audit-2-%28Codex-2026-12-17%29#1-v2-needs-the-total-impact-parameter) for the direction and sign of the photon momentum.
 
 ### Ray classification (from the radial equation)
 
@@ -66,6 +70,8 @@ The old rule stopped captured rays at $r_+ + 10^{-6} r_g$ and escaped rays at $r
 
 Log the count and fraction of captured, escaped and unresolved rays for every configuration, at each tolerance level. Rays near the shadow edge wind many times; they must end up escaped or captured on their own merits, not unresolved and then painted black.
 
+[Audit 2 derives the capture and escape rule for negative $Q$](Audit-2-%28Codex-2026-12-17%29#2-inward-rays-with-negative-q-have-no-radial-turning-point) from the radial potential.
+
 ### Independent reference solver
 
 - Shares no integration code with the renderer, and runs at higher precision than the renderer (≥ 30 decimal digits).
@@ -74,6 +80,8 @@ Log the count and fraction of captured, escaped and unresolved rays for every co
 - The reference must pass its own checks R1–R4 (section 5.1) before it judges the renderer.
 
 Relation between viewing angle and impact parameter for a static Schwarzschild observer: $b = r_o \sin\alpha/\sqrt{1-2r_g/r_o}$, with $\alpha$ the angle from the inward radial direction.
+
+See [Audit 2 on total and axial angular momentum](Audit-2-%28Codex-2026-12-17%29#1-v2-needs-the-total-impact-parameter) for how this relation applies away from the horizontal image axis.
 
 Reference values, Schwarzschild, static observer at $r_o = 50\,r_g$, equatorial, $\Delta\phi$ = azimuth swept by the backward ray from the observer to infinity (observer at $\phi = 0$):
 
@@ -96,14 +104,14 @@ All use the static observer and pinhole camera above, in Boyer–Lindquist coord
 
 | ID | Spacetime | $a_*$ | $r_o$ | $\theta_o$ | FOV (full) | Purpose |
 |---|---|---|---|---|---|---|
-| C0 | Flat | – | same camera as C1 | 90° | 60° | Flat-space identity (V1) |
-| C1 | Schwarzschild | 0 | 50 $r_g$ | 90° | 60° | Schwarzschild baseline |
+| <a name="c0"></a>C0 | Flat | – | same camera as C1 | 90° | 60° | Flat-space identity (V1) · [Audit 2 on error scaling](Audit-2-%28Codex-2026-12-17%29#3-v10-needs-a-defined-error-measure-at-zero-k) |
+| <a name="c1"></a>C1 | Schwarzschild | 0 | 50 $r_g$ | 90° | 60° | Schwarzschild baseline · [Audit 2 camera tests](Audit-2-%28Codex-2026-12-17%29#1-v2-needs-the-total-impact-parameter) |
 | C2 | Schwarzschild | 0 | 10 $r_g$ | 90° | 120° | Schwarzschild, close observer, wide FOV |
 | C3 | Kerr | +0.9 | 50 $r_g$ | 90° | 60° | High spin, edge-on |
 | C4 | Kerr | +0.9 | 10 $r_g$ | 90° | 120° | High spin, close observer |
 | C5 | Kerr | −0.9 | 50 $r_g$ | 90° | 60° | Spin reversal of C3 (V7) |
 | C6 | Kerr | +0.9 | 50 $r_g$ | 60° | 60° | Inclined view, exercises the off-equator shadow formula |
-| C7 | Kerr | +0.9 | 50 $r_g$ | 5° | 60° | Near-axis proxy for the axial view. The exact on-axis view is follow-up F1 |
+| <a name="c7"></a>C7 | Kerr | +0.9 | 50 $r_g$ | 5° | 60° | Near-axis proxy for the axial view. The exact on-axis view is follow-up F1 · Audit 2 on [capture](Audit-2-%28Codex-2026-12-17%29#2-inward-rays-with-negative-q-have-no-radial-turning-point) and [zero K](Audit-2-%28Codex-2026-12-17%29#3-v10-needs-a-defined-error-measure-at-zero-k) |
 | C8 | Kerr | +0.5 | 50 $r_g$ | 90° | 60° | Intermediate spin, edge-on |
 | C9 | Kerr | +0.5 | 50 $r_g$ | 60° | 60° | Intermediate spin, inclined |
 
@@ -165,13 +173,15 @@ The thresholds sit about **100× above what an 8th-order integrator at rtol 10�
 
 ## 5. Verification plan and pass thresholds
 
+[Audit 2 (Codex 2026-12-17)](Audit-2-%28Codex-2026-12-17%29) reviews the validation rules and proposes [Lean proofs](Audit-2-%28Codex-2026-12-17%29#proposed-lean-proofs) for the underlying equations.
+
 ### 5.1 Reference solver self-checks (R1–R4)
 
 | ID | Check | Known result | Threshold |
 |---|---|---|---|
 | R1 | Schwarzschild $\Delta\phi$ from a static observer at $r_o = 50\,r_g$, for the six rays in the table above | Orbit integral $(du/d\phi)^2 = 1/b^2 - u^2 + 2Mu^3$ | $\lvert\Delta\phi - \text{table}\rvert \le 10^{-11}$ rad (the table's printed precision) |
 | R2 | Strong-deflection limit, Schwarzschild, observer and source at infinity | $\alpha(b) = -\ln(b/b_c - 1) + \ln[216(7 - 4\sqrt{3})] - \pi$, $b_c = 3\sqrt{3}\,M$ (Bozza 2002, eqs. 47–50, checked) | At $b = b_c(1+\varepsilon)$: $\lvert\alpha_{exact} - \alpha_{SDL}\rvert \le 10^{-5}$ at $\varepsilon = 10^{-6}$, and $\le 10^{-8}$ at $\varepsilon = 10^{-9}$ |
-| R3 | Kerr photon shell and equatorial photon orbits, $a_* = 0.9$ | $\tilde\lambda(r)$, $\tilde\eta(r)$ on spherical photon orbits (Gralla & Lupsasca 2020, eqs. 107–108, checked; identical to the $\xi$, $\eta$ below). Equatorial circular photon orbits: $r = 2M[1 + \cos(\tfrac{2}{3}\arccos(\mp a_*))]$ (G&L eq. 113, checked). Values: $r_{pro} = 1.55785462742\,M$, $r_{retro} = 3.91026793910\,M$, $\xi_{pro} = 2.84442140348\,M$, $\xi_{retro} = -6.83231923045\,M$ | Relative error $\le 10^{-20}$ at 30 digits |
+| <a name="r3"></a>R3 | Kerr photon shell and equatorial photon orbits, $a_* = 0.9$ ([Audit 2](Audit-2-%28Codex-2026-12-17%29#reference-precision)) | $\tilde\lambda(r)$, $\tilde\eta(r)$ on spherical photon orbits (Gralla & Lupsasca 2020, eqs. 107–108, checked; identical to the $\xi$, $\eta$ below). Equatorial circular photon orbits: $r = 2M[1 + \cos(\tfrac{2}{3}\arccos(\mp a_*))]$ (G&L eq. 113, checked). Values: $r_{pro} = 1.55785462742\,M$, $r_{retro} = 3.91026793910\,M$, $\xi_{pro} = 2.84442140348\,M$, $\xi_{retro} = -6.83231923045\,M$ | Relative error $\le 10^{-20}$ at 30 digits |
 | R4 | Kerr reference vs Schwarzschild reference at $a = 0$, and turning-point handling | Same rays through two independent code paths | Agreement $\le 10^{-15}$ rad, including the tangential α = 90° ray |
 
 ### 5.2 Setup assertions (necessary, but not counted as validation)
@@ -182,28 +192,34 @@ The thresholds sit about **100× above what an 8th-order integrator at rtol 10�
 - **$E$ and $L_z$ are bitwise constant.** In the Hamiltonian form they are constants of the equations, so a drift test can't fail. If the implementation instead integrates the second-order geodesic equation, $E$ and $L_z$ become real tests with a threshold of 10⁻¹⁰ relative.
 - Observer outside the ergosphere: $g_{tt} < 0$ at $(r_o, \theta_o)$.
 
+[Audit 2 proposes proofs of tetrad orthonormality and null initialization](Audit-2-%28Codex-2026-12-17%29#proposed-lean-proofs).
+
 ### 5.3 Renderer validation (V1–V13)
 
 | ID | Check | Known result it is tied to | Threshold |
 |---|---|---|---|
 | V1 | Flat-space identity (C0) | Straight lines: the sky direction equals the camera direction | ≤ 10⁻⁹ rad for every pixel |
-| V2 | Initial impact parameter | Static Schwarzschild observer: $\xi = L_z/E = r_o \sin\alpha/\sqrt{1 - 2M/r_o}$ | Relative error ≤ 10⁻¹⁴ |
+| <a name="v2"></a>V2 | Initial impact parameter ([Audit 2](Audit-2-%28Codex-2026-12-17%29#1-v2-needs-the-total-impact-parameter)) | Static Schwarzschild observer: $\xi = L_z/E = r_o \sin\alpha/\sqrt{1 - 2M/r_o}$ | Relative error ≤ 10⁻¹⁴ |
 | V3 | Sky direction vs reference, rays at least 0.1° outside the analytic edge (C1–C9; about 1,000 random pixels per configuration) | Separated Carter integrals, and the elliptic orbit integral at $a = 0$ | ≤ **10⁻⁸ rad** |
 | V4 | Near-edge escaped rays, offsets $\delta$ = 0.1°, 0.01°, 0.001° outside the edge (64 polar angles per configuration) | Strong-deflection scaling: errors amplified about ∝ $1/\delta$ | ≤ 10⁻⁸ rad × (0.1°/$\delta$). The error must also fall by at least 10× from rtol 10⁻¹⁰ to 10⁻¹² |
-| V5 | Shadow edge vs analytic critical curve (C1–C9), located by bisection to 10⁻¹⁰ rad along 256 rays from the image centre | Photon-shell curve mapped into the static observer's frame (formulas below) | ≤ **10⁻⁷ rad** in observer-frame angle |
+| <a name="v5"></a>V5 | Shadow edge vs analytic critical curve (C1–C9), located by bisection to 10⁻¹⁰ rad along 256 rays from the image centre ([Audit 2](Audit-2-%28Codex-2026-12-17%29#photon-shell-and-projection)) | Photon-shell curve mapped into the static observer's frame (formulas below) | ≤ **10⁻⁷ rad** in observer-frame angle |
 | V6 | Prograde and retrograde edge positions and **signs** (C1–C5 and C8) | Horizontal extremes of the edge = equatorial photon orbits (R3). For $a_* = +0.9$, $\theta_o = 90°$, the prograde edge is on image $-x$ at 3.2368915° ($r_o = 50$) or 15.852274° ($r_o = 10$); the retrograde edge is on $+x$ at 7.6503999° or 36.015728°. Also compare $\xi$ of the bisected edge ray with $\xi_{pro}$ and $\xi_{retro}$ | Angles as in V5. $\xi$ relative error ≤ 10⁻⁷. Sign must match |
-| V7 | Spin reversal, C3 vs C5 | Kerr is invariant under $(a, \phi) \to (-a, -\phi)$; the lens map mirrors $x \to -x$ | Mirrored sky directions agree to ≤ 10⁻⁸ rad |
+| <a name="v7"></a>V7 | Spin reversal, C3 vs C5 ([Audit 2](Audit-2-%28Codex-2026-12-17%29#proposed-lean-proofs)) | Kerr is invariant under $(a, \phi) \to (-a, -\phi)$; the lens map mirrors $x \to -x$ | Mirrored sky directions agree to ≤ 10⁻⁸ rad |
 | V8 | Equatorial reflection (θ_o = 90° configurations: C0–C5, C8) | $\theta \to \pi - \theta$ symmetry: pixel $(x, y)$ maps to $(x, -y)$ with $\theta_\infty \to \pi - \theta_\infty$ | ≤ 10⁻⁸ rad |
-| V9 | Zero-spin limit | The Kerr code at $a = 0$ reproduces the Schwarzschild elliptic reference | Same thresholds as V3 and V5 (through the Kerr code path, against the independent reference) |
-| V10 | Carter constant along every ray, up to the classification point | $K = Q + (L_z - aE)^2$ is conserved (Carter). $K \ge 0$ and scales like $b^2 E^2$ | max $\lvert\Delta K\rvert/K \le 10^{-10}$ |
+| <a name="v9"></a>V9 | Zero-spin limit ([Audit 2](Audit-2-%28Codex-2026-12-17%29#proposed-lean-proofs)) | The Kerr code at $a = 0$ reproduces the Schwarzschild elliptic reference | Same thresholds as V3 and V5 (through the Kerr code path, against the independent reference) |
+| <a name="v10"></a>V10 | Carter constant along every ray, up to the classification point ([Audit 2](Audit-2-%28Codex-2026-12-17%29#3-v10-needs-a-defined-error-measure-at-zero-k)) | $K = Q + (L_z - aE)^2$ is conserved (Carter). $K \ge 0$ and scales like $b^2 E^2$ | max $\lvert\Delta K\rvert/K \le 10^{-10}$ |
 | V11 | Hamiltonian (null) constraint along every ray, up to the classification point | $g^{\mu\nu}p_\mu p_\nu = 0$ | max $\lvert g^{\mu\nu}p_\mu p_\nu\rvert/E^2 \le 10^{-10}$ |
-| V12 | Ray classes and convergence | Exact capture or escape from $R(r)$. Unresolved = step budget exhausted or integration failed | Unresolved ≤ 10⁻⁴ of pixels at rtol 10⁻¹², non-increasing over 10⁻¹⁰ → 10⁻¹¹ → 10⁻¹², **and every unresolved pixel within 10⁻⁶ rad of the analytic critical curve** |
+| <a name="v12"></a>V12 | Ray classes and convergence ([Audit 2](Audit-2-%28Codex-2026-12-17%29#2-inward-rays-with-negative-q-have-no-radial-turning-point)) | Exact capture or escape from $R(r)$. Unresolved = step budget exhausted or integration failed | Unresolved ≤ 10⁻⁴ of pixels at rtol 10⁻¹², non-increasing over 10⁻¹⁰ → 10⁻¹¹ → 10⁻¹², **and every unresolved pixel within 10⁻⁶ rad of the analytic critical curve** |
 | V13 | Asymptotic sky direction | Analytic tail from the stopping radius to ∞ | Covered by V3 (the reference is evaluated at ∞) |
+
+<a name="critical-curve"></a>
 
 Critical curve from unstable spherical photon orbits:
 
 - $\xi = -[\tilde r^2(\tilde r-3r_g) + a^2(\tilde r+r_g)]/[a(\tilde r-r_g)]$
 - $\eta = \tilde r^3[4a^2 r_g - \tilde r(\tilde r-3r_g)^2]/[a^2(\tilde r-r_g)^2]$
+
+<a name="observer-projection"></a>
 
 mapped into the static observer's frame at finite $r_o$:
 
@@ -213,11 +229,15 @@ mapped into the static observer's frame at finite $r_o$:
 
 As $r_o \to \infty$ these reduce to Bardeen's $\alpha = -\xi/\sin\theta_o$, $\beta = \pm\sqrt{\eta + a^2\cos^2\theta_o - \xi^2\cot^2\theta_o}$. Locate the rendered shadow edge by bisection, and compare observer-frame angles, not pixel counts. The $n_{(\theta)}$ (off-equator) formula has not been checked independently; V5 on C6, C7 and C9 will test it.
 
+[Audit 2 checks the photon shell and the observer projection symbolically](Audit-2-%28Codex-2026-12-17%29#photon-shell-and-projection). V5 tests the rendered edge.
+
 ### Done when
 
 C0–C9 pass V1–V13 and R1–R4 in one test run that prints pass/fail per check per configuration, and the renders, logs and report are committed in a PR into \`master\` that Nate merges himself.
 
 ### Sources
+
+[Audit 2 discusses the precision needed for the R3 reference values](Audit-2-%28Codex-2026-12-17%29#reference-precision).
 
 - **Checked:** Bozza, "Gravitational lensing in the strong field limit", PRD 66, 103001 (2002), [arXiv:gr-qc/0208075](https://arxiv.org/abs/gr-qc/0208075), eqs. 47–50. Gralla & Lupsasca, "Null geodesics of the Kerr exterior", PRD 101, 044032 (2020), [arXiv:1910.12881](https://arxiv.org/abs/1910.12881), eqs. 2, 5, 107–108, 113.
 - **Standard, not checked directly:** Carter (1968) for separability and $Q$; Bardeen, Press & Teukolsky (1972) for the photon-orbit formula (confirmed only through its equivalence with G&L eq. 113); Bardeen (1973) for the shadow at infinity.
