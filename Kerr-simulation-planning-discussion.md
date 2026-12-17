@@ -660,3 +660,9 @@ The one mistake I found is small. Exchange 1 lists "translational velocity" as a
 - Prerendering 360° views along fixed paths instead of live flight.
 
 The later steps, 6–10 in the development order, are fine as a rough list and don't need planning yet.
+
+---
+
+## Agreed plan for milestone 1
+
+See [Kerr Milestone 1 Plan](Kerr-Milestone-1-Plan) for the full agreed plan (2026-12-16): method, configurations C0–C9, verification thresholds, and the issues that break it into parts.
