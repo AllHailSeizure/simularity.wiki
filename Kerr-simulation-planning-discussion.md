@@ -1,0 +1,581 @@
+# Kerr black hole simulation
+
+**Planning discussion archive · Pre-implementation**
+
+> My first priority is the scientific accuracy of the black hole; above anything.
+
+The first milestone is to **show how a rotating black hole distorts a checkerboard on the distant sky**. The long-term goal is to fly toward and through the outer horizon. The checkerboard gives us a way to test the light paths before adding a physical sky, luminous matter or a model of human vision.
+
+## What the discussion settled
+
+- **Use Kerr spacetime.** Keep Schwarzschild as the zero-spin case and flat spacetime as a reference.
+- **Start with a geometric background.** Hold the sky pattern and camera setup fixed while changing the black hole parameters. Make comparisons switchable.
+- **Establish the physics first.** The earlier ranking of interests was human vision, a realistic universe, horizon crossing and finally piloting. That ranking describes the desired experience. The first task is to validate gravitational lensing.
+
+## How the first experiment would work
+
+Put numbered squares, coordinate lines and a few distinct reference marks on a sphere of sky directions. For each camera pixel, trace a light path backwards from the observer's local frame. Record which direction it reaches on the distant sky, whether it belongs to the shadow, or whether the calculation remains unresolved. A ray that runs out of integration steps needs its own diagnostic colour.
+
+| Proposed comparison | What to look for |
+| --- | --- |
+| Flat spacetime | The reference grid shows the camera projection alone. |
+| Zero spin | A static observer sees a circular shadow. A marker directly behind the hole forms rings under exact alignment. |
+| Spin viewed from the equator | The shadow shifts and becomes asymmetric. Repeated images of the same numbered squares crowd near the edge. |
+| Spin viewed along the axis | The shadow stays circular. The labelled grid reveals how the sky directions change. |
+| Reversed spin | With the observer setup reflected consistently, the lens map mirrors across the projected spin axis. |
+
+### Proposed checks before adding realism
+
+Let $r_g = GM/c^2$ and $a_* = Jc/(GM^2)$. In Schwarzschild spacetime the horizon radius is $2r_g$, the photon sphere radius is $3r_g$ and the critical impact parameter for light arriving from infinity is $3\sqrt{3}\,r_g$. These quantities describe different things. To compare with a rendered image, project the critical curve into the chosen observer's local sky.
+
+For Kerr, check the outer horizon radius $r_+ = r_g(1+\sqrt{1-a_*^2})$ in Boyer–Lindquist coordinates. Compare the shadow edge independently with the critical curve from unstable spherical photon orbits. Tighten numerical tolerances and check the sky directions as well as the shadow outline. Monitor the null condition and drift in the conserved energy, axial angular momentum and Carter constant.
+
+The discussion proposed horizon-penetrating Kerr–Schild coordinates, an orthonormal observer frame, double precision and adaptive integration. An optional pixel inspector could show a ray's path, closest approach, winding, travel time to a finite reference sphere and numerical error. The implementation choices and error thresholds remain open.
+
+## Later questions
+
+**Motion and light.** How do the velocities of the observer, the emitting matter and the black hole relative to the sky change the view? In the black hole's rest frame, specify the motion of the camera and sources consistently. Evaluate the photon frequency at emission and reception. A rotating horizon has no luminous surface to which a second Doppler correction should be applied. Multiple paths can show different moments in the history of one moving object.
+
+**The descent.** What remains visible while crossing the outer horizon? Keep the observer's proper time distinct from the coordinate time used in the calculation and the viewer's playback time. The discussion distinguished crossing the outer horizon from the much less certain physical conditions near the inner horizon.
+
+**Rendering and perception.** Prerendered 360° views along selected trajectories would let the viewer look around, pause and replay the descent. Free flight would require new views as the observer changes course. The rendering strategy remains open. A stellar catalogue, an accretion flow, spectral shifts and human visual adaptation can be studied after the geometry checks pass.
+
+---
+
+## Original discussion
+
+The three exchanges below preserve the progression from the initial idea to the checkerboard experiment. The replies record proposals made during planning. No simulation or validation results were produced in this discussion.
+
+<details>
+<summary><strong>1. Kerr spacetime, relative motion and other physics to account for</strong></summary>
+
+**Project owner**
+
+Before you begin building; I'd like to break down fully my project. I want to make a black hole simulation; where you can fly in; but there are multiple physics considerations when you are making a black hole sim. The first is that the standard 'schwartzchild black hole sim' is not what real black holes look like. You should use a Kerr metric. The second is we need to account for the doppler effect on both the observer AND the black hole, which I am guessing would be ignored otherwise. I'm trying to think what else there would be that would be ignored.
+
+**Assistant**
+
+I'd approach this as a **general relativistic flight simulator**, where what you see is physically determined by where you are, how you're moving, and how light reaches you through curved spacetime.
+
+Let's establish the physics before we build anything.
+
+### 1. The black hole itself
+
+I agree with using the **Kerr metric**. Schwarzschild describes the special case of a nonrotating black hole. Most astrophysical black holes are expected to have angular momentum.
+
+We should have configurable parameters for:
+
+- **Mass** — determines physical scale, timescales and tidal forces.
+- **Spin** — dimensionless angular momentum from 0 to nearly 1.
+- **Spin axis** — orientation relative to the observer.
+- **Translational velocity** — movement relative to the surrounding universe.
+
+Kerr introduces several phenomena that we'll need to simulate.
+
+| Effect | What it changes |
+|---|---|
+| Frame dragging | Rotating spacetime influences trajectories of matter and light. |
+| Ergosphere | A region where remaining stationary becomes impossible. |
+| Asymmetric photon region | Light behaves differently depending on its direction relative to the spin. |
+| Orbital stability | Prograde and retrograde orbits have different stability limits. |
+| Horizon geometry | The horizon's geometry depends on spin. |
+| Black hole shadow | Its apparent position and shape depend on spin and viewing angle. |
+
+### 2. Doppler effects
+
+You're right to consider both sides of this. There are actually several sources of relative motion.
+
+- The observer moving through space.
+- The black hole moving relative to the background universe.
+- Material orbiting the black hole.
+- Material falling into the black hole.
+- Background light sources with their own velocities.
+
+The black hole itself has no luminous surface to Doppler-shift. Its bulk motion affects the relative motion of the observer, surrounding matter and background light.
+
+The elegant solution is to calculate the **relativistic frequency shift** for every ray of light.
+
+$$
+g=\frac{\nu_{\text{observed}}}{\nu_{\text{emitted}}}
+=\frac{(-k_\mu u^\mu)_{\text{observer}}}
+{(-k_\mu u^\mu)_{\text{emitter}}}
+$$
+
+This accounts for gravitational frequency shifts, relative motion and relativistic time dilation together, provided we calculate the photon trajectories and four-velocities correctly.
+
+There are several associated effects we should include.
+
+| Effect | Visual consequence |
+|---|---|
+| Relativistic Doppler shift | Light changes wavelength. |
+| Relativistic beaming | Light becomes concentrated in the direction of motion. |
+| Relativistic aberration | The apparent positions of objects change as you accelerate. |
+| Transverse Doppler effect | Even sideways relative motion produces a frequency shift. |
+| Gravitational redshift | Light escaping a gravitational well loses frequency. |
+| Gravitational blueshift | Light falling into a gravitational well can gain frequency relative to a stationary observer. |
+
+**Brightness is particularly important.** For light travelling through vacuum, the observed bolometric intensity scales as $g^4$. Doubling the observed frequency can increase integrated intensity sixteenfold.
+
+Simply shifting RGB colours would miss a substantial part of the effect.
+
+### 3. Gravitational lensing
+
+Every pixel should represent a photon trajectory calculated backwards through Kerr spacetime using **null geodesics**.
+
+This naturally produces:
+
+- Gravitational lensing.
+- Einstein rings.
+- Multiple images of the same object.
+- Higher-order photon rings.
+- Images of the underside and far side of the accretion disk.
+- Spin-dependent distortion.
+- Light capture.
+
+One particularly important distinction is that **the event horizon, photon region and apparent black hole shadow are three different things.**
+
+They shouldn't be represented by the same sphere.
+
+### 4. Light travel time
+
+This is something I suspect many simulations overlook.
+
+Different rays reaching your eyes simultaneously may have travelled for dramatically different lengths of time.
+
+Imagine watching a spacecraft orbiting the black hole. You might simultaneously see:
+
+- Its direct image.
+- An older image of it behind the black hole.
+- An even older image of it after its light has completed an orbit around the black hole.
+
+If our universe contains moving objects, we need to evaluate them at the time their light was emitted.
+
+This also introduces gravitational time delay, sometimes called the Shapiro delay.
+
+### 5. Observer physics
+
+I think this is potentially the most important part of the entire project, given that you want to fly into the black hole.
+
+The camera needs to behave like a physical observer.
+
+We should account for:
+
+- Four-velocity.
+- Proper acceleration.
+- Free-fall trajectories.
+- Angular momentum.
+- Relativistic velocity addition.
+- Gyroscopic precession.
+- Frame dragging.
+- Local orientation using an orthonormal tetrad.
+- Proper time experienced by the observer.
+
+I'd propose supporting several flight modes.
+
+| Mode | Behaviour |
+|---|---|
+| Free exploration | Unrestricted camera positioning for studying the black hole. |
+| Powered flight | Movement through physically modelled thrust and acceleration. |
+| Free fall | Follow a timelike geodesic without applying thrust. |
+| Orbital flight | Enter physically calculated orbits. |
+| Stationary observation | Maintain position wherever physically possible. |
+
+The view can differ enormously between these modes, even at exactly the same location.
+
+For example, in the Schwarzschild case, an observer hovering just above the horizon experiences extreme gravitational blueshift from incoming light. An observer falling radially from rest at infinity sees that same radially incoming light from infinity redshifted to half its original frequency at horizon crossing.
+
+That would make an excellent physics validation test.
+
+### 6. Crossing the event horizon
+
+This deserves its own implementation strategy.
+
+I'd recommend using **horizon-penetrating Kerr–Schild coordinates** so that the simulation can continue smoothly through the outer event horizon.
+
+We need to account for the fact that:
+
+- Crossing the horizon needn't produce any locally visible discontinuity.
+- The outside universe can remain visible after crossing.
+- Light can still enter the black hole from outside.
+- Escape becomes impossible.
+- The observer continues experiencing proper time.
+- The observer does not automatically see the entire future of the universe.
+
+Kerr also has an inner horizon and a ring singularity in its mathematical solution. The physical interior is considerably less certain because of instabilities such as mass inflation.
+
+I'd distinguish established physics from speculative interior modelling when we reach that point.
+
+### 7. The accretion disk
+
+A realistic accretion disk is practically a simulation of its own.
+
+We should consider:
+
+- Relativistic orbital velocities.
+- Temperature gradients.
+- Blackbody radiation.
+- Doppler beaming.
+- Gravitational redshift.
+- Disk thickness.
+- Turbulence.
+- Magnetic fields.
+- Plasma falling beyond the innermost stable circular orbit (ISCO).
+- Absorption and scattering.
+- Returning radiation, where light bends back onto the disk.
+
+We should also support a black hole without an accretion disk. That would give us a particularly clean environment for observing gravitational lensing.
+
+### 8. The electromagnetic spectrum
+
+This is another easily overlooked consideration.
+
+If we travel towards a star at relativistic speeds, infrared radiation could shift into the visible spectrum, while visible radiation could shift into ultraviolet.
+
+We should ideally calculate light using spectral information before converting it into display colours.
+
+I'd like to have selectable viewing modes.
+
+- Human-visible spectrum.
+- Infrared.
+- Ultraviolet.
+- Radio.
+- X-ray.
+- Full-spectrum false colour.
+- Automatic and manual exposure.
+
+This matters because the famous Event Horizon Telescope images are reconstructed from radio observations at millimetre wavelengths. What a human would actually see could look considerably different.
+
+### 9. Tidal forces
+
+The simulation should calculate the difference in gravitational acceleration across the observer's body or spacecraft.
+
+This introduces spaghettification.
+
+Interestingly, the larger the black hole, the weaker the tidal forces at its event horizon for a given dimensionless spin.
+
+| Black hole | Approximate mass | Experience near the horizon |
+|---|---:|---|
+| Stellar-mass | 10 solar masses | Extreme tidal forces |
+| Intermediate-mass | 10,000 solar masses | Potentially dangerous tidal forces |
+| Sagittarius A* | 4.3 million solar masses | Relatively gentle tidal forces |
+| M87* | 6.5 billion solar masses | Extremely weak tidal forces |
+
+We could allow the user to experience these differences directly, with optional physical damage and an indestructible observation mode.
+
+### 10. Other phenomena worth considering
+
+Some of these could be later additions.
+
+| Phenomenon | Priority |
+|---|---|
+| Gravitational time dilation | Essential |
+| Relativistic aberration | Essential |
+| Frame dragging | Essential |
+| Photon travel-time differences | Essential |
+| Relativistic intensity transformation | Essential |
+| Gyroscopic precession | High |
+| Tidal deformation | High |
+| Spectral rendering | High |
+| Polarization of light | Advanced |
+| Relativistic jets | Advanced |
+| Magnetohydrodynamics | Advanced |
+| Radiation pressure | Advanced |
+| Penrose process | Advanced |
+| Hawking radiation | Negligible for astrophysical black holes |
+| Quantum gravity | Speculative |
+
+### How I'd structure the simulation
+
+I'd separate the project into six interconnected systems.
+
+~~~
+              Kerr Spacetime
+                     │
+          ┌──────────┴──────────┐
+          │                     │
+    Observer Physics      Photon Physics
+    Timelike Geodesics    Null Geodesics
+          │                     │
+          └──────────┬──────────┘
+                     │
+             Radiation Physics
+                     │
+             Spectral Rendering
+                     │
+              Observer View
+~~~
+
+That gives us a physical foundation from which visual phenomena emerge naturally, while allowing us to decide where computational approximations are necessary for real-time performance.
+
+---
+
+### The biggest design decision
+
+Before we get into programming languages, rendering engines or GPU requirements, I'd like to establish the intended level of realism.
+
+I'm particularly interested in four things.
+
+1. **Do you want to simulate what a human would actually see through their own eyes**, including radiation shifting beyond their visible spectrum?
+2. **Do you want to physically pilot a spacecraft**, accounting for acceleration, inertia, fuel-independent thrust limits and orbital mechanics?
+3. **Do you want to continue beyond the event horizon**, exploring as much of the interior as our current understanding of physics permits?
+4. **Do you want a scientifically accurate surrounding universe**, including stars, moving objects and potentially planets that we can observe undergoing relativistic effects?
+
+My inclination would be to support all four, with configurable realism settings.
+
+I'd also make Schwarzschild available as the zero-spin configuration of our Kerr simulation. That gives us a valuable mathematical reference against which we can verify our implementation.
+
+</details>
+
+<details>
+<summary><strong>2. Priorities, prerendered trajectories and the observer's view</strong></summary>
+
+**Project owner**
+
+I would say my level of interest, from 'this is the most interesting to me' to 'this is the least interesting' is 1,4,3,2. 2 almost seems unreachable - live computing everything at once while moving around seems ambitious. It's much more realistic to prerender a simulation like this, surely.
+
+**Assistant**
+
+I think prerendering makes considerably more sense given your priorities. In fact, I'd be inclined to design this as a **scientific visualization that you can experience interactively**, with the expensive calculations performed ahead of time.
+
+Interestingly, calculating the spacecraft's movement would be one of the cheaper parts of the simulation. Calculating everything the observer can **see** is where the computational cost becomes enormous.
+
+At 4K resolution, we're looking at approximately 8.3 million individual sightlines per frame. At 60 FPS, that's nearly 500 million sightlines per second, before accounting for additional sampling, curved photon trajectories, radiation and spectral calculations.
+
+Real-time Kerr rendering is achievable with approximations. Prerendering gives us considerably more freedom to pursue accuracy.
+
+### We could still make it interactive
+
+I'd propose prerendering the entire **360-degree celestial sphere** at every point along a predetermined trajectory.
+
+This would allow you to:
+
+- Look in any direction during the descent.
+- Pause and examine your surroundings.
+- Accelerate, slow down and reverse time.
+- Watch the universe behind you as you fall.
+- Switch between human vision and scientific visualizations.
+- Experience different precomputed trajectories.
+
+You would sacrifice unrestricted positional movement, but retain complete rotational freedom.
+
+We could even support VR with appropriate stereoscopic rendering.
+
+### Your priorities change how I'd approach the project
+
+#### 1. What would you actually see?
+
+I'd make this the central scientific question of the simulation.
+
+We could model:
+
+- The spectral distribution of incoming light.
+- Human cone and rod sensitivity.
+- Dark and light adaptation.
+- Pupil dilation.
+- Apparent stellar brightness.
+- Relativistic colour changes.
+- Glare and optical blooming.
+- The limits of human visual perception.
+
+There's also a useful computational advantage here. In vacuum, photons of different wavelengths follow the same geometric trajectories. We can calculate the trajectory once per sample and then determine how the entire spectrum transforms.
+
+There are some fascinating questions we could answer through this simulation.
+
+- Would the cosmic microwave background ever become visible?
+- Would previously invisible infrared stars become visible?
+- Would visible stars disappear into ultraviolet?
+- How much of the universe would occupy your field of vision?
+- Would the black hole appear to surround you as you approached it?
+- What would you see looking backwards after crossing the horizon?
+
+#### 2. A physically accurate universe
+
+I'd be particularly interested in using real astronomical data.
+
+We could incorporate:
+
+- Gaia stellar catalogue data.
+- Actual stellar temperatures and luminosities.
+- Three-dimensional stellar positions.
+- The Milky Way's structure.
+- Interstellar dust.
+- The cosmic microwave background.
+- Stars orbiting close to the black hole.
+
+We could potentially reconstruct the environment surrounding Sagittarius A*, although its immediate surroundings would require additional observational data and modelling beyond Gaia.
+
+#### 3. Crossing the event horizon
+
+Your interest in human perception makes the choice of black hole mass especially important.
+
+Consider the following characteristic gravitational timescales, given by $GM/c^3$.
+
+| Black hole | Characteristic timescale |
+|---|---:|
+| 10 solar masses | 49 microseconds |
+| 1,000 solar masses | 4.9 milliseconds |
+| Sagittarius A* | 21 seconds |
+| M87* | 8.9 hours |
+
+These aren't the exact durations of a descent, but they illustrate how dramatically the experience changes with mass.
+
+A supermassive black hole would give us enough proper time to actually observe and appreciate the phenomena occurring around us, with comparatively gentle tidal forces at the horizon.
+
+#### 4. Flight
+
+I'd initially replace piloting with selectable trajectories.
+
+- Radial free fall.
+- Prograde orbital descent.
+- Retrograde orbital descent.
+- Polar descent.
+- Near-critical flyby.
+- Gravitational slingshot.
+- Powered descent followed by engine shutdown.
+
+Each would produce a genuinely different visual experience.
+
+### There's one more consideration I think is particularly important
+
+**The distinction between simulation time, observer time and playback time.**
+
+I'd want the simulation to keep track of all three.
+
+For example, we could experience a descent at exactly the rate our observer experiences it, then replay the final second over several minutes to examine what happens.
+
+We could also display how much time has elapsed for a distant reference observer where that comparison is well-defined.
+
+---
+
+My recommendation would be to build a physics engine that supports offline rendering first, with an interactive 360-degree viewer consuming its output. We could explore real-time rendering later without compromising the scientific foundation.
+
+And given your priorities, **I'd actually start with a black hole without an accretion disk**. A dark Kerr black hole surrounded by a physically accurate stellar universe would let us study the extraordinary effects of spacetime itself, without the brightness and complexity of an accretion disk obscuring them.
+
+We could introduce matter and radiation once we're satisfied that spacetime, light propagation and human perception are behaving correctly.
+
+</details>
+
+<details>
+<summary><strong>3. The decision to validate the geometry with a checkerboard first</strong></summary>
+
+**Project owner**
+
+My first priority is the scientific accuracy of the black hole; above anything. What we should establish first can be a simple checkerboard geometric spacetime background and how a Kerr black hole looks in that - what the warping DOES to it. From there we can build up. We can make the simulation include options to switch things. Once we nail the physics; we can discuss the 'human perception' factor.
+
+**Assistant**
+
+Then our first milestone should be **a scientifically validated Kerr spacetime renderer.** Everything else can be built upon that foundation.
+
+The checkerboard is an excellent starting point because it makes even subtle gravitational distortions immediately apparent.
+
+### Phase 1 — Pure spacetime geometry
+
+I'd surround the black hole with a spherical checkerboard projected onto the celestial sphere at infinity.
+
+I'd include:
+
+- Alternating black and white squares.
+- Latitude and longitude lines.
+- Colour-coded principal axes.
+- Numbered squares to identify duplicated images.
+- A reference point directly behind the black hole.
+
+Every pixel would be calculated by tracing a null geodesic backwards through Kerr spacetime until it either reaches the celestial sphere or is classified as captured.
+
+The resulting distortion would emerge entirely from the mathematics.
+
+### What we should expect to observe
+
+| Phenomenon | Checkerboard behaviour |
+|---|---|
+| Gravitational lensing | Curvature of otherwise regular grid lines. |
+| Einstein rings | A perfectly aligned background point forms rings in the Schwarzschild case. |
+| Multiple imaging | The same numbered square appears in several locations. |
+| Higher-order images | Increasingly compressed repetitions near the shadow boundary. |
+| Frame dragging | Asymmetric displacement and twisting of the background. |
+| Black hole shadow | A dark region corresponding to captured light trajectories. |
+
+One particularly interesting detail is that a rapidly rotating Kerr black hole viewed directly along its rotational axis should still have a circular shadow, while the surrounding checkerboard reveals rotational distortion.
+
+### Mathematical foundation
+
+I'd propose the following from the outset.
+
+- **Kerr metric** with configurable spin and mass.
+- **Horizon-penetrating Kerr–Schild coordinates** to support eventual horizon crossing.
+- **Double-precision numerical calculations** as our reference implementation.
+- **Adaptive numerical integration** to resolve difficult photon trajectories.
+- **Observer tetrads** to correctly construct the local viewing frame.
+- **Geometrized units** where $G=c=1$.
+
+We should also track numerical errors using the conserved quantities associated with Kerr geodesics.
+
+### Initial simulation controls
+
+| Parameter | Options |
+|---|---|
+| Spacetime | Minkowski, Schwarzschild, Kerr |
+| Dimensionless spin | −0.999 to +0.999 |
+| Observer distance | Adjustable in gravitational radii |
+| Observer inclination | 0–180° |
+| Field of view | Adjustable |
+| Background | Checkerboard, coordinate grid, reference markers |
+| Integration accuracy | Adjustable |
+| Photon trajectories | Visible or hidden |
+| Shadow boundary | Visible or hidden |
+
+Minkowski spacetime gives us a flat-space control for comparison.
+
+### Scientific validation
+
+This is where I'd be particularly uncompromising. A convincing-looking render is insufficient evidence of correct physics.
+
+We have several analytical results against which we can test our implementation.
+
+| Test | Expected result |
+|---|---|
+| Zero mass | Undistorted flat-space reference |
+| Zero spin | Exact Schwarzschild behaviour |
+| Schwarzschild event horizon | $2GM/c^2$ |
+| Schwarzschild photon sphere | $3GM/c^2$ |
+| Schwarzschild critical impact parameter | $3\sqrt{3}GM/c^2$ |
+| Kerr horizon radius in Boyer–Lindquist coordinates | $r_g(1+\sqrt{1-a_*^2})$ |
+| Reversed spin | Mirrored lensing geometry |
+| Kerr shadow | Agreement with analytical spherical photon orbit predictions |
+| Increased numerical precision | Convergence towards the same result |
+
+We should also distinguish numerically unresolved rays from genuinely captured rays. Otherwise integration failures could artificially enlarge the black hole's shadow.
+
+### One feature I'd particularly like to include
+
+A **scientific inspection mode** where we can select any pixel and examine its individual photon trajectory in three dimensions.
+
+We could inspect:
+
+- Where the photon originated.
+- Its closest approach to the black hole.
+- How many times it travelled around the black hole.
+- Its accumulated coordinate travel time to a finite reference sphere.
+- Its conserved energy, angular momentum and Carter constant.
+- Its numerical integration error.
+
+That would let us investigate *why* a particular square appears where it does.
+
+### Proposed development order
+
+1. **Flat spacetime and checkerboard reference.**
+2. Schwarzschild geodesic rendering.
+3. Analytical validation.
+4. Full Kerr geodesic rendering.
+5. Kerr validation and frame-dragging analysis.
+6. Moving observers and relativistic aberration.
+7. Horizon crossing.
+8. Frequency shifts and radiation transport.
+9. Astronomical environments.
+10. Human perception.
+
+I'd keep the entire first phase monochromatic, apart from diagnostic markings. No accretion disk, bloom, artificial glow or artistic distortion.
+
+**The first thing we need to prove is that light travels correctly through our simulated universe.** Everything else depends on that.
+
+</details>
