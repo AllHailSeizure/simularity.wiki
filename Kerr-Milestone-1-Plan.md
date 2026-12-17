@@ -8,15 +8,15 @@ Background: the [Kerr simulation planning discussion](Kerr-simulation-planning-d
 
 | Part | Issue | Depends on |
 |---|---|---|
-| Observer, camera, coordinates and configurations C0–C9 | #1 | – |
-| Ray tracer: Boyer–Lindquist Hamiltonian integration, tetrad initial conditions, renders | #1, #3 | #1 |
-| Ray classification from the radial potential, analytic sky direction at infinity | #3 | #1 |
-| Independent high-precision reference solver, checked against published results | #2 | – |
-| Renderer validation suite with the agreed thresholds | #2b | #1, #2, #3, #5 |
-| Agreed pass thresholds, coded, one run reports pass/fail | #5 | – |
-| Boyer–Lindquist + higher-precision reference (absorbed) | #4 (closed) | now in #1 and #2 |
-| Follow-up: exact on-axis view and BL pole handling | F1 | milestone 1 |
-| Follow-up: speed-up of the inner loop, validated against the plain path | F2 | milestone 1 |
+| Observer, camera, coordinates and configurations C0–C9 | [#1](https://github.com/AllHailSeizure/simularity-astar/issues/1) | – |
+| Ray tracer: Boyer–Lindquist Hamiltonian integration, tetrad initial conditions, renders | [#1](https://github.com/AllHailSeizure/simularity-astar/issues/1), [#3](https://github.com/AllHailSeizure/simularity-astar/issues/3) | #1 |
+| Ray classification from the radial potential, analytic sky direction at infinity | [#3](https://github.com/AllHailSeizure/simularity-astar/issues/3) | #1 |
+| Independent high-precision reference solver, checked against published results | [#2](https://github.com/AllHailSeizure/simularity-astar/issues/2) (#2a) | – |
+| Renderer validation suite with the agreed thresholds | [#6](https://github.com/AllHailSeizure/simularity-astar/issues/6) (#2b) | #1, #2, #3, #5 |
+| Agreed pass thresholds, coded, one run reports pass/fail | [#5](https://github.com/AllHailSeizure/simularity-astar/issues/5) | – |
+| Boyer–Lindquist + higher-precision reference (absorbed) | [#4](https://github.com/AllHailSeizure/simularity-astar/issues/4) (closed) | now in #1 and #2 |
+| Follow-up: exact on-axis view and BL pole handling | [#7](https://github.com/AllHailSeizure/simularity-astar/issues/7) (F1) | milestone 1 |
+| Follow-up: speed-up of the inner loop, validated against the plain path | [#8](https://github.com/AllHailSeizure/simularity-astar/issues/8) (F2) | milestone 1 |
 
 ---
 
@@ -33,7 +33,7 @@ Render and **validate** how a rotating (Kerr) black hole bends a monochromatic, 
 
 ### Deliberately left out
 
-Timelike geodesics (so ISCO and orbits of matter), moving, zero-angular-momentum or falling observers, observers inside the ergosphere, horizon crossing and Kerr–Schild coordinates, accretion disks and stars, redshift, Doppler shift, brightness and colour, human vision, 360° views and trajectories, the exact on-axis view (follow-up F1), near-extremal spin (a later milestone), and any speed-up library, GPU or real-time work (follow-up F2).
+Timelike geodesics (so ISCO and orbits of matter), moving, zero-angular-momentum or falling observers, observers inside the ergosphere, horizon crossing and Kerr–Schild coordinates, accretion disks and stars, redshift, Doppler shift, brightness and colour, human vision, 360° views and trajectories, the exact on-axis view (follow-up F1, [#7](https://github.com/AllHailSeizure/simularity-astar/issues/7)), near-extremal spin (a later milestone), and any speed-up library, GPU or real-time work (follow-up F2, [#8](https://github.com/AllHailSeizure/simularity-astar/issues/8)).
 
 ---
 
@@ -227,7 +227,7 @@ C0–C9 pass V1–V13 and R1–R4 in one test run that prints pass/fail per chec
 ## 6. Decisions agreed with Nate (2026-12-16)
 
 - **Strictness: research grade.** Sky direction ≤ 10⁻⁸ rad for ordinary rays (V3); near-edge rays get the bound scaled by $1/\delta$ (V4); shadow edge ≤ 10⁻⁷ rad (V5).
-- **Axis view:** near-axis proxy at $\theta_o = 5°$ (C7). The exact on-axis view and BL pole handling must be dealt with later (follow-up F1).
+- **Axis view:** near-axis proxy at $\theta_o = 5°$ (C7). The exact on-axis view and BL pole handling must be dealt with later (follow-up F1, [#7](https://github.com/AllHailSeizure/simularity-astar/issues/7)).
 - **Inclined view:** added as C6.
 - **Resolution:** 512×512 during development, 1024×1024 for the final images. The tolerance ladder runs only at 512×512.
 - **Implementation:** pure NumPy + SciPy, parallel across cores. A speed-up is follow-up F2.
