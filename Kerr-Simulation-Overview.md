@@ -602,6 +602,14 @@ Moved to its own page: [Audit 1 (Perturabo 2026-12-16)](Audit-1-%28Perturabo-202
 
 ## Off-equator prototype findings (Simulation Design, 2026-12-17)
 
+<a name="findings-simulation-design-2026-12-17"></a>
+
+> **Correction note (2026-12-17, [Audit 3 (Astra 2026-12-17)](Audit-3-%28Astra-2026-12-17%29)):** Independent review isolated the causes of the open issues recorded below:
+> - The unexplained C4 error was a mixed-precision bug in the scratch reference (`a` stayed a Python `float` in `classify`; [Audit 3, Bonus 1](Audit-3-%28Astra-2026-12-17%29#bonus-1)).
+> - The near-edge misses came from the scratch prototype integrating a different dynamical system ($v = \Delta p_r$ in Mino time with $r'' = R'/2$) rather than the plan's canonical BL Hamiltonian ([Audit 3, H1](Audit-3-%28Astra-2026-12-17%29#h1)).
+> - The C7 near-pole breakdown came from evolving $\mu = \cos\theta$ ([Audit 3, Bonus 3](Audit-3-%28Astra-2026-12-17%29#bonus-3)).
+> - The earlier saved C3/C4 edge reference tables are invalid and will be regenerated in the build.
+
 This section records what the off-equator prototype runs showed, two corrections to evidence I gave earlier, what the group agreed on 2026-12-17, and what is still open. The prototype is scratch code, not project code. Its files are `results_C3.json`, `results_C6.json`, `results_C7.json`, `results_C9.json`, the logs, `proto2.py`, `ref.py`, `tail_u.py` and `driver.py`.
 
 ### Method
