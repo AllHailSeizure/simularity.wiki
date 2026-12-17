@@ -662,7 +662,7 @@ This is the Boyer–Lindquist pole breakdown. It affects milestone 1 itself, bec
 
 <a name="c7-vortical-rays"></a>
 
-**Vortical rays ($\eta < 0$).** All 15 sampled $\eta < 0$ rays in C7 were captured, and no configuration sampled an escaped $\eta < 0$ ray. The vortical case is therefore still untested.
+**Vortical rays ($\eta < 0$).** All 15 sampled $\eta < 0$ rays in C7 were captured, and no configuration sampled an escaped $\eta < 0$ ray. This is what the radial equation predicts ([Audit 2, agreed 2026-12-17](Audit-2-%28Codex-2026-12-17%29#2-inward-rays-with-negative-q-have-no-radial-turning-point)): for $\eta < 0$ the radial potential $R(r) = r^4 + (a^2 - \xi^2 - \eta)r^2 + 2Mr\kappa - a^2\eta$ is strictly positive in the exterior, where $\kappa = \eta + (\xi - a)^2 \ge 0$ and $\xi^2 < a^2$, so there is no radial turning point. An inward-traced ray is always captured, and an outward one always escapes. All milestone-1 cameras look inward, so $\eta < 0$ pixels are always in the shadow and can never escape in any milestone-1 view.
 
 **Follow-up.** [Audit 2 (Codex 2026-12-17)](Audit-2-%28Codex-2026-12-17%29#2-inward-rays-with-negative-q-have-no-radial-turning-point) explains why all 15 inward rays were captured and gives an outward test for escape. It also identifies a [C7 ray with zero Carter constant $K$](Audit-2-%28Codex-2026-12-17%29#3-v10-needs-a-defined-error-measure-at-zero-k) for the drift test.
 
