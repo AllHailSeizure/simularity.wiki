@@ -2,7 +2,7 @@
 
 **Status:** agreed with Nate on 2026-12-16. This page is the full plan for [milestone 1](https://github.com/AllHailSeizure/simularity-astar/milestone/1).
 
-Background: the [Kerr simulation planning discussion](Kerr-simulation-planning-discussion) and [Perturabo's audit](Kerr-simulation-planning-discussion#audit-perturabo-2026-12-16). The plan revises the strawman spec that Perturabo wrote into the milestone and issues #1–#5. Where this page and the milestone description differ, this page is the agreed plan.
+Background: the [Kerr simulation planning discussion](Kerr-simulation-planning-discussion) and [Perturabo's audit](Kerr-simulation-planning-discussion#audit-perturabo-2026-12-16). The plan revises the strawman spec that Perturabo wrote into the milestone and issues #1–#5. The [milestone 1 description](https://github.com/AllHailSeizure/simularity-astar/milestone/1) summarises this plan.
 
 ## Issues (component parts)
 
