@@ -3,6 +3,7 @@
     * [Milestone 1](https://github.com/AllHailSeizure/simularity-astar/wiki/Kerr-Milestone-1-Plan)
     * [Integrating real observations](Integrating-real-observations)
     * [Multi-frame outputs and sweeps](Multi-frame-outputs-and-sweeps)
+    * [Human-eye camera and instrument-switcher UI](Human-eye-camera-and-instrument-switcher-UI)
 
   * ## [Audits](Audits)
     * [Audit 1](https://github.com/AllHailSeizure/simularity-astar/wiki/Audit-1-(Perturabo-2026-12-16))
